@@ -1,11 +1,6 @@
 bcrypt
-alembic
-httpx
 email-validator
-fastapi
+fastmcp
 psycopg[binary]
-PyJWT
 python-dotenv
-python-multipart
 SQLAlchemy
-uvicorn

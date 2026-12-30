@@ -1,0 +1,11 @@
+bcrypt
+alembic
+httpx
+email-validator
+fastapi
+psycopg[binary]
+PyJWT
+python-dotenv
+python-multipart
+SQLAlchemy
+uvicorn

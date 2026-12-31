@@ -1,6 +1,7 @@
 import bcrypt
 from dotenv import load_dotenv
 from fastmcp import Context
+from fastmcp.server.sessions import SessionId,get_session
 
 from app.db.context import get_db
 from app.mcp_instance import mcp
@@ -26,7 +27,7 @@ def register_user(user:User)->dict:
         return {"message":"User registered successfully"}
 
 @mcp.tool()
-async def login(email:str,password:str,ctx:Context)->dict:
+async def login(email:str,password:str,session_id:SessionId,ctx:Context)->dict:
     with get_db() as db:
         existing=db.query(UserModel).filter(UserModel.email==email).first()
         if not existing:
@@ -34,10 +35,12 @@ async def login(email:str,password:str,ctx:Context)->dict:
         if not bcrypt.checkpw(password.encode("utf-8"),existing.password_hash.encode("utf-8")):
             raise ValueError("Incorrect password")
 
-        await ctx.set_state("budget_user_id",existing.id)
-        return {"message":"User logged in successfully"}
+        session=await get_session(session_id)
+        await session.set("budget_user_id",existing.id)
+        return {"message":"User logged in successfully","session_id":session_id}
 
 @mcp.tool()
-async def logout_user(ctx:Context)->dict:
-    await ctx.delete_state("budget_user_id")
+async def logout_user(session_id:SessionId,ctx:Context)->dict:
+    session=await get_session(session_id)
+    await session.delete("budget_user_id")
     return {"message":"User logged out successfully"}

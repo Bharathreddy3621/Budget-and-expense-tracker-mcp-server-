@@ -1,4 +1,5 @@
 from fastmcp import Context
+from fastmcp.server.sessions import SessionId
 
 from app.db.context import get_db
 from app.mcp_instance import mcp
@@ -8,8 +9,8 @@ from app.schemas import Budget
 from app.tools.helpers import get_user_id,model_dict
 
 @mcp.tool()
-async def create_budget(budget:Budget,ctx:Context)->dict:
-    budget.user_id=await get_user_id(ctx)
+async def create_budget(budget:Budget,session_id:SessionId,ctx:Context)->dict:
+    budget.user_id=await get_user_id(session_id)
     with get_db() as db:
         category=db.query(CategoryModel).filter(CategoryModel.id==budget.category_id,CategoryModel.user_id==budget.user_id).first()
         if not category:
@@ -23,15 +24,15 @@ async def create_budget(budget:Budget,ctx:Context)->dict:
         return {"message":"Budget created successfully"}
 
 @mcp.tool()
-async def get_budgets(ctx:Context)->list[dict]:
-    user_id=await get_user_id(ctx)
+async def get_budgets(session_id:SessionId,ctx:Context)->list[dict]:
+    user_id=await get_user_id(session_id)
     with get_db() as db:
         budgets=db.query(BudgetModel).filter(BudgetModel.user_id==user_id).all()
         return [model_dict(budget) for budget in budgets]
 
 @mcp.tool()
-async def get_budget_by_id(id:int,ctx:Context)->dict:
-    user_id=await get_user_id(ctx)
+async def get_budget_by_id(id:int,session_id:SessionId,ctx:Context)->dict:
+    user_id=await get_user_id(session_id)
     with get_db() as db:
         budget=db.query(BudgetModel).filter(BudgetModel.id==id,BudgetModel.user_id==user_id).first()
         if not budget:
@@ -39,8 +40,8 @@ async def get_budget_by_id(id:int,ctx:Context)->dict:
         return model_dict(budget)
 
 @mcp.tool()
-async def update_budget(id:int,budget:Budget,ctx:Context)->dict:
-    user_id=await get_user_id(ctx)
+async def update_budget(id:int,budget:Budget,session_id:SessionId,ctx:Context)->dict:
+    user_id=await get_user_id(session_id)
     budget.user_id=user_id
     with get_db() as db:
         existing=db.query(BudgetModel).filter(BudgetModel.id==id,BudgetModel.user_id==user_id).first()
@@ -61,8 +62,8 @@ async def update_budget(id:int,budget:Budget,ctx:Context)->dict:
         return {"message":"Budget updated successfully"}
 
 @mcp.tool()
-async def delete_budget(id:int,ctx:Context)->dict:
-    user_id=await get_user_id(ctx)
+async def delete_budget(id:int,session_id:SessionId,ctx:Context)->dict:
+    user_id=await get_user_id(session_id)
     with get_db() as db:
         budget=db.query(BudgetModel).filter(BudgetModel.id==id,BudgetModel.user_id==user_id).first()
         if not budget:

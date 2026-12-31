@@ -10,6 +10,7 @@ if str(SERVER_ROOT) not in sys.path:
 from app.mcp_instance import mcp
 from app.tools import auth,budgets,categories,reports,transactions
 
+mcp.add_provider(SessionProvider())
+
 if __name__=="__main__":
-    mcp.add_provider(SessionProvider())
     mcp.run(transport="http",host="127.0.0.1",port="8000")
